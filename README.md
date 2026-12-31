@@ -30,6 +30,9 @@ Scale inventory ahead of the November to December peak (pre-Q4 inventory scaling
 
 ## Files in this repository
 
-- `README.md` - this project write-up only.
+- `README.md` - this project write-up.
+- `ecomm. transaction code.sql` - the SQL queries used in this project.
+- `E-COMMERCE TRANSACTION DATSET DASHBOARD.JPG` - a screenshot of the Power BI dashboard built for this project.
+- `AnalystLab Internship Task Week 1&2.txt` - the written internship task record for this project, including the findings.
 
-The original SQL queries and Power BI (.pbix) file are not included in this repository. This repository is a write-up of the work and its findings. It does not claim to contain the original code or dashboard file.
+No Power BI (.pbix) file for this project is included, because none was saved with the project files. The dashboard is represented by the screenshot above.
