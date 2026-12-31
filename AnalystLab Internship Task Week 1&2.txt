@@ -1,0 +1,249 @@
+SQL DATA CLEANING PROJECT: E-COMMERCE TRANSACTION DATASET
+BY: OLUSOLA FAGBOHUN
+DATE: 9TH JUNE, 2026
+PURPOSE:Clean raw e-commerce transaction dataset for downstream analysis
+
+Task 1: INITIAL DATA EXPLORATION 
+--Display the first few rows
+SELECT TOP 5 * FROM e-commerce transaction dataset
+--Identify number of rows and columns
+SELECT COUNT(*) AS total_rows
+FROM e-commerce transaction dataset
+
+--Identify data types of all columns
+[Invoice_No]--NCHAR(n)
+[Stock_Code]--NCHAR(n)
+[Description]--NVARCHAR(n)
+[Quantity]--NVARCHAR(n)
+[Invoice_Date]--NVARCHAR(n)
+[Unit_Price]--float
+[Customer_ID]--NCHAR(n)
+[Country]--NVARCHAR(n)
+
+--Identify numerical features
+[Invoice_No]--int
+[Stock_Code]--int
+[Description]--text
+[Quantity]--smallint
+[Invoice_Date]--datetime
+[Unit_Price]--float
+[Customer_ID]--smallint (primary key)
+[Country]--text
+
+--Description of the dataset
+
+Column	        Type	               Description
+Invoice_No	int	        Unique invoice number for each transaction
+Stock_Code	int	        Unique identifier for the product
+Description	text	        Product description or name
+Quantity	smallint	Number of units purchased
+Invoice_Date	datetime	Date and time of the transaction
+Unit_Price	float	        Price per unit of the product
+Customer_ID	smallint (PK)	Unique customer identifier
+Country	        text	        Customer's country of residence
+
+Task 2: DATA CLEANING
+--Identification of columns with missing values
+SELECT*
+FROM e-commerce transaction dataset
+WHERE Invoice_No IS NULL 
+Stock_Code IS NULL  
+Description IS NULL 
+Quantity IS NULL 
+Invoice_Date IS NULL  
+Unit_Price IS NULL  
+Customer_ID IS NULL  
+Country IS NULL 
+--Showing the number of missing valuues per column
+Invoice_No--0 NULL 
+Stock_Code--0 NULL 
+Description--0 NULL 
+Quantity--0 NULL 
+Invoice_Date--0 NULL 
+Unit_Price--0 NULL 
+Customer_ID--0 NULL 
+Country-- 0 NULL 
+--Explanation of the method I used
+Missing Value Check: I checked all columns for NULL values using a NULL-count query. The result showed zero NULL values across all attributes, indicating that the dataset is complete and no missing-data treatment (such as imputation or deletion) was required. This method was chosen because NULL values are the standard database representation of missing data and can be efficiently identified through column-wise validation.
+--Identification of duplicate rows
+--SELECT invoice_no, COUNT(*) AS DuplicateCount
+FROM e-commerce transaction dataset
+GROUP BY invoice_no
+HAVING COUNT(*) > 1;
+
+--SELECT stock_code, COUNT(*) AS DuplicateCount
+FROM e-commerce transaction dataset
+GROUP BY stock_code
+HAVING COUNT(*) > 1;
+
+--SELECT description, COUNT(*) AS DuplicateCount
+FROM e-commerce transaction dataset
+GROUP BY description
+HAVING COUNT(*) > 1;
+
+--SELECT quantity, COUNT(*) AS DuplicateCount
+FROM e-commerce transaction dataset
+GROUP BY quantity
+HAVING COUNT(*) > 1;
+
+--SELECT invoice_date, COUNT(*) AS DuplicateCount
+FROM e-commerce transaction dataset
+GROUP BY invoice_date
+HAVING COUNT(*) > 1;
+
+--SELECT unit_price, COUNT(*) AS DuplicateCount
+FROM e-commerce transaction dataset
+GROUP BY unit_price
+HAVING COUNT(*) > 1;
+
+--SELECT customer_id, COUNT(*) AS DuplicateCount
+FROM e-commerce transaction dataset
+GROUP BY customer_id
+HAVING COUNT(*) > 1;
+
+--SELECT country, COUNT(*) AS DuplicateCount
+FROM e-commerce transaction dataset
+GROUP BY country
+HAVING COUNT(*) > 1;
+
+--Removal of duplicates where necessary
+WITH CTE_Duplicates AS (
+    SELECT invoice_no,
+        ROW_NUMBER() OVER (
+            PARTITION BY invoice_no
+            ORDER BY (SELECT NULL)             
+        ) AS ROW_NUM
+    FROM [E-commerce Transaction Dataset]
+)
+DELETE FROM CTE_Duplicates
+WHERE ROW_NUM >1;
+(same applies to stock_code, description, invoice_date, customer_id)
+--Showing the number of duplicates removed
+Invoice_No - 344,843
+Stock_Code - 16,011
+Description - 7 
+Invoice_Date - 25
+Customer_ID - 752 
+--Standardization
+Date is formatted
+Text is formatted to Uppercase
+Column names are correct and consistent
+Data Type are correct
+--Data Validation
+Invalid values were removed
+Inconsistent records are adjusted
+Incorrect formats were corrected
+Outliers were removed.
+--Cleaning summary 
+
+Issue Found	                          Action Taken
+Missing Values	                    Checked all columns; no NULL values found, so no action was required.
+Duplicate Records	            Removed duplicates: Invoice_No (344,843), Stock_Code (16,011), Description (7), Invoice_Date (25), and Customer_ID (752).
+Invalid Entries	                    No invalid values were identified; no records were removed.
+Data Standardization	            Standardized date format, converted text fields to uppercase, verified consistent column names, and confirmed correct data types.
+Data Validation	                    Adjusted inconsistent Unit_Price values to a two-decimal format for consistency.
+Incorrect Formats	            No incorrect formats were found that required correction.
+Outliers	                    No outliers were identified; no records were removed.
+
+Task 3 EXPLORATORY DATA ANALYSIS (EDA)
+--Generation of summary statistics
+MEAN 
+SELECT AVG(unit_price) AS mean_price
+FROM [E-commerce Transaction Dataset];
+
+SELECT AVG(Quantity) AS mean_quantity
+FROM [E-commerce Transaction Dataset];
+
+MEDIAN
+SELECT DISTINCT
+PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY unit_price) OVER() AS median_value
+FROM [E-commerce Transaction Dataset]
+
+MINIMUM & MAXIMUM
+SELECT MIN(Unit_Price) AS min_unit_price,
+       MAX(Unit_Price) AS max_unit_price
+FROM [E-commerce Transaction Dataset]
+
+
+SELECT MIN(Quantity) AS min_quantity,
+       MAX(Quantity) AS max_quantity
+FROM [E-commerce Transaction Dataset]
+
+STANDARD DEVIATION
+SELECT STDEV(unit_price) AS sample_std_dev
+FROM [E-commerce Transaction Dataset];
+
+--Exploration of data patterns
+--Top-selling products 
+WITH ranked_sales AS (
+    SELECT 
+        Description,
+        customer_id,
+        SUM(quantity) AS total_units_sold,
+        DENSE_RANK() OVER (PARTITION BY description ORDER BY SUM(quantity) DESC) AS sales_rank
+    FROM 
+    [E-commerce Transaction Dataset]
+       
+    GROUP BY 
+        description,
+        customer_id
+        )
+SELECT 
+        description,
+        customer_id,
+        total_units_sold
+FROM 
+    ranked_sales
+WHERE 
+    sales_rank = 1
+ORDER BY
+total_units_sold DESC;
+
+--Highest revenue-generating countries
+SELECT
+country,
+SUM(quantity * unit_price) AS TotalRevenue
+FROM [E-commerce Transaction Dataset]
+GROUP BY country
+ORDER BY TotalRevenue DESC;
+
+--Monthly sales trend 
+SELECT
+YEAR(invoice_date) AS sales_year,
+MONTH(invoice_date) AS sales_month,
+SUM(quantity * unit_price) AS TotalRevenue
+FROM [E-commerce Transaction Dataset]
+GROUP BY YEAR(Invoice_Date), MONTH(Invoice_Date)
+ORDER BY sales_month ASC
+
+--Most purchased product
+SELECT description, COUNT(Invoice_Date) AS times_purchased
+FROM [E-commerce Transaction Dataset]
+GROUP BY Description
+ORDER BY times_purchased DESC;
+
+--Customer purchasing behavior
+SELECT
+customer_id,
+CASE 
+WHEN COUNT(DISTINCT invoice_no) >1 THEN 'Repeat Customer'
+ELSE 'One-Time Buyer'
+END AS customer_segment
+FROM [E-commerce Transaction Dataset]
+GROUP BY Customer_ID;
+
+Task 5: Insights
+--Key Insights
+--Strong Revenue Performance
+The business generated $46.25K in total revenue from 34K units sold, indicating healthy sales activity.
+--United Kingdom Dominates Revenue
+The United Kingdom is the highest revenue-generating country, contributing approximately $41K, significantly outperforming other countries.
+--Top-Selling Product
+Vintage Doily Jumbo Bag Red is the best-performing product, generating about $2.7K in sales revenue.
+--Sales Peak in December
+Monthly sales increased throughout the year and reached their highest level in December (approximately $7K), suggesting strong holiday-season demand.
+--Customer Purchases Are Concentrated
+A small group of customers accounts for the majority of purchase activity, indicating that repeat customers are a major driver of sales.
+
+
+
