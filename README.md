@@ -4,7 +4,7 @@ Business Data Analyst Intern project, AnalystLab Africa, June 2026 to August 202
 
 ## Overview
 
-At AnalystLab Africa, I gathered business requirements, engaged stakeholders, and reviewed operational workflows so that reporting outputs matched what leadership needed. This project analysed an e-commerce dataset to track sales performance by country, product, and month, and to show where revenue was really coming from.
+At AnalystLab Africa, I gathered business requirements, engaged stakeholders, and reviewed operational workflows so that reporting outputs matched what leadership needed. This project analyzed an e-commerce dataset to track sales performance by country, product, and month, and to show where revenue was really coming from.
 
 ## Tools
 
@@ -15,13 +15,13 @@ At AnalystLab Africa, I gathered business requirements, engaged stakeholders, an
 ## What I did
 
 - Cleaned, structured, and validated customer and operational datasets in Excel, SQL, and Power BI to resolve data quality inconsistencies.
-- Built an interactive Power BI dashboard analysing an e-commerce dataset with **$46.25K in revenue across 34,000 units sold**.
+- Built an interactive Power BI dashboard analyzing an e-commerce dataset with **$46.25K in revenue across 34,000 units sold**.
 - Tracked sales performance by country, product, and month so the pattern behind the totals could be seen clearly.
 
 ## Key findings
 
 - The United Kingdom generated **89% of total revenue ($41K)**. Sales depended heavily on one country.
-- Peak December sales of **$7.7K** were more than double January volume.
+- Peak December sales of **$7.7K** were more than double January sales of **$2.3K**.
 - November and December together made up **29% of annual sales**, so the year depended heavily on the last two months.
 
 ## Recommendation
